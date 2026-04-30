@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TT - 管理后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div id="admin-app">
+    <div class="admin-header">
+        <h1>TT 管理后台</h1>
+        <div class="admin-header-actions">
+            <span class="live-indicator" id="refresh-indicator">&#128994; 实时更新中</span>
+            <button class="btn-admin" onclick="refreshCurrentTab()">&#128260; 手动刷新</button>
+            <button class="btn-admin" onclick="window.location.href='index.html'">&#127968; 返回前台</button>
+            <button class="btn-admin danger" onclick="clearAllLogs()">&#128465; 清空日志</button>
+        </div>
+    </div>
+
+    <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="dashboard" onclick="switchAdminTab('dashboard')">&#128200; 数据概览</button>
+        <button class="admin-tab" data-tab="logs" onclick="switchAdminTab('logs')">&#128203; 日志列表</button>
+        <button class="admin-tab" data-tab="charts" onclick="switchAdminTab('charts')">&#128202; 图表分析</button>
+        <span class="last-update" id="last-update">上次更新: --</span>
+    </div>
+
+    <!-- 数据概览 -->
+    <div id="admin-dashboard" class="admin-view active">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">&#128200;</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-label">总操作数</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">&#128100;</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-users">0</div>
+                    <div class="stat-label">活跃用户</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">&#128172;</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-messages">0</div>
+                    <div class="stat-label">消息发送</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">&#128176;</div>
+                <div class="stat-info">
+                    <div class="stat-value" id="stat-wallet">0</div>
+                    <div class="stat-label">钱包操作</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>操作类型分布</h3>
+            <div id="action-type-bars" class="bar-chart"></div>
+        </div>
+
+        <div class="admin-section">
+            <h3>活跃用户 TOP</h3>
+            <div id="active-users-list" class="user-list"></div>
+        </div>
+
+        <div class="admin-section">
+            <h3>最近操作</h3>
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>用户</th>
+                        <th>操作类型</th>
+                        <th>详情</th>
+                    </tr>
+                </thead>
+                <tbody id="recent-logs-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 日志列表 -->
+    <div id="admin-logs" class="admin-view">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label>用户:</label>
+                <select id="filter-user" onchange="applyFilters()">
+                    <option value="">全部用户</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>操作类型:</label>
+                <select id="filter-action" onchange="applyFilters()">
+                    <option value="">全部类型</option>
+                    <option value="login">登录</option>
+                    <option value="logout">登出</option>
+                    <option value="create_group">创建拼团</option>
+                    <option value="join_group">参与拼团</option>
+                    <option value="send_message">发送消息</option>
+                    <option value="deposit">充值</option>
+                    <option value="withdraw">提现</option>
+                    <option value="update_profile">更新资料</option>
+                    <option value="view_detail">查看详情</option>
+                    <option value="invite_friend">邀请好友</option>
+                    <option value="view_order">查看订单</option>
+                    <option value="switch_tab">切换页面</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>开始日期:</label>
+                <input type="date" id="filter-start" onchange="applyFilters()">
+            </div>
+            <div class="filter-group">
+                <label>结束日期:</label>
+                <input type="date" id="filter-end" onchange="applyFilters()">
+            </div>
+            <button class="btn-filter" onclick="resetFilters()">&#128260; 重置</button>
+        </div>
+
+        <div class="log-count">共 <span id="log-count-num">0</span> 条记录</div>
+
+        <div class="log-table-wrapper">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>用户ID</th>
+                        <th>用户名</th>
+                        <th>操作类型</th>
+                        <th>详情</th>
+                        <th>内容</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 图表分析 -->
+    <div id="admin-charts" class="admin-view">
+        <div class="admin-section">
+            <h3>每日操作趋势</h3>
+            <canvas id="chart-daily" height="250"></canvas>
+        </div>
+
+        <div class="admin-section">
+            <h3>操作类型占比</h3>
+            <canvas id="chart-types" height="250"></canvas>
+        </div>
+
+        <div class="admin-section">
+            <h3>用户活跃度</h3>
+            <canvas id="chart-users" height="250"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="js/logger.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
